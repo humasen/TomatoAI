@@ -1,1 +1,26 @@
-
+{
+  "crop": "grape",
+  "base_model": "TomatoAI-CNN",
+  "num_pests": 7,
+  "num_diseases": 8,
+  "total_classes": 15,
+  "pests": [
+    { "id": 0, "name": "aphids", "status": "shared_with_tomato" },
+    { "id": 1, "name": "spider_mites", "status": "shared_with_tomato" },
+    { "id": 2, "name": "whitefly", "status": "shared_with_tomato" },
+    { "id": 3, "name": "thrips", "status": "shared_with_tomato" },
+    { "id": 4, "name": "leafminer", "status": "shared_with_tomato" },
+    { "id": 5, "name": "grape_berry_moth", "status": "grape_specific" },
+    { "id": 6, "name": "grape_leafhopper", "status": "grape_specific" }
+  ],
+  "diseases": [
+    { "id": 7, "name": "powdery_mildew", "status": "shared_with_tomato" },
+    { "id": 8, "name": "gray_mold_botrytis", "status": "shared_with_tomato" },
+    { "id": 9, "name": "black_rot", "status": "grape_specific" },
+    { "id": 10, "name": "downy_mildew", "status": "grape_specific" },
+    { "id": 11, "name": "esca_black_measles", "status": "grape_specific" },
+    { "id": 12, "name": "leaf_blight_isariopsis", "status": "grape_specific" },
+    { "id": 13, "name": "anthracnose", "status": "grape_specific" },
+    { "id": 14, "name": "phomopsis_cane_and_leaf_spot", "status": "grape_specific" }
+  ]
+}
