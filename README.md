@@ -12,6 +12,8 @@ Agricultural mechatronics &amp; computer vision system for tomato ripeness, dise
 - `ml_pipeline/` — Dataset preprocessing, CNN training, Random Forest training, and hybrid decision logic.
 - `web_dashboard/` — Monitoring and harvest-prediction web UI.
 - `mobile_app/` — Client/payload formatting layer for mobile telemetry.
+- Raw greenhouse imagery (24,000+ captures) is excluded from version control via `.gitignore`.
+
 
 ## Notes on Authorship & Verification
 - No pretrained external vision backbones were used; models were trained on independently gathered greenhouse data.
