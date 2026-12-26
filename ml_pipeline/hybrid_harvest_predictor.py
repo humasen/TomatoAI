@@ -146,7 +146,7 @@ def main() -> None:
     parser.add_argument("--soil-moisture-pct", type=float, required=True)
     parser.add_argument("--soil-raw", type=float, required=True)
     parser.add_argument("--cnn-weight", type=float, default=0.65)
-    parser.add_argument("--output-json", type=Optional[Path], default=None)
+    parser.add_argument("--output-json", type=Path, default=None)
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
