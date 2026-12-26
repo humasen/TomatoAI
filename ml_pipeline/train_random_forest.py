@@ -16,31 +16,47 @@ FEATURE_COLUMNS = [
     "soil_raw",
 ]
 
+def load_manifest_classes(manifest_path: Path) -> List[str]:
+    classes = set()
+    with manifest_path.open("r", newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            label = row.get("label", "").strip()
+            if label:
+                classes.add(label)
+    if not classes:
+        raise ValueError(f"No labels found in {manifest_path}")
+    return sorted(classes)
 
-def load_split_rows(manifest_path: Path, split_name: str) -> Tuple[np.ndarray, np.ndarray, List[str]]:
+
+def load_split_rows(
+    manifest_path: Path,
+    split_name: str,
+    classes: List[str],
+) -> Tuple[np.ndarray, np.ndarray]:
+    label_to_idx: Dict[str, int] = {c: i for i, c in enumerate(classes)}
     x_rows: List[List[float]] = []
-    y_labels: List[str] = []
+    y_idx: List[int] = []
 
     with manifest_path.open("r", newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
             if row.get("split", "").strip() != split_name:
                 continue
+            label = row.get("label", "").strip()
+            if label not in label_to_idx:
+                continue
             try:
                 feats = [float(row[col]) for col in FEATURE_COLUMNS]
-                label = row["label"].strip()
             except (KeyError, ValueError):
                 continue
             x_rows.append(feats)
-            y_labels.append(label)
+            y_idx.append(label_to_idx[label])
 
     if not x_rows:
-        raise ValueError(f"No rows found for split='{split_name}' in {manifest_path}")
+        raise ValueError(f"No valid rows found for split='{split_name}' in {manifest_path}")
 
-    classes = sorted(set(y_labels))
-    label_to_idx: Dict[str, int] = {c: i for i, c in enumerate(classes)}
-    y_idx = np.array([label_to_idx[lbl] for lbl in y_labels], dtype=np.int64)
-    return np.array(x_rows, dtype=np.float32), y_idx, classes
+    return np.array(x_rows, dtype=np.float32), np.array(y_idx, dtype=np.int64)
 
 
 def main() -> None:
@@ -52,8 +68,11 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
-    x_train, y_train, classes = load_split_rows(args.manifest, "train")
-    x_val, y_val, _ = load_split_rows(args.manifest, "val")
+    classes = load_manifest_classes(args.manifest)
+    labels_all = list(range(len(classes)))
+
+    x_train, y_train = load_split_rows(args.manifest, "train", classes)
+    x_val, y_val = load_split_rows(args.manifest, "val", classes)
 
     model = RandomForestClassifier(
         n_estimators=args.n_estimators,
@@ -74,10 +93,26 @@ def main() -> None:
         classification_report(
             y_val,
             val_preds,
+            labels=labels_all,
             target_names=classes,
             zero_division=0,
         )
     )
+
+    importances = sorted(
+        zip(FEATURE_COLUMNS, model.feature_importances_),
+        key=lambda item: item[1],
+        reverse=True,
+    )
+    print("Feature importances:", {k: round(float(v), 4) for k, v in importances})
+
+    try:
+        x_test, y_test = load_split_rows(args.manifest, "test", classes)
+        test_preds = model.predict(x_test)
+        print(f"Test Accuracy: {accuracy_score(y_test, test_preds):.4f}")
+        print(f"Test Macro F1: {f1_score(y_test, test_preds, average='macro', zero_division=0):.4f}")
+    except ValueError:
+        pass
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     bundle_path = args.output_dir / "random_forest_model.pkl"
