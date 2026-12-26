@@ -148,8 +148,8 @@ def main() -> None:
         args.manifest, args.data_root, "val", class_to_idx, args.img_size, is_train=False
     )
 
-    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=2)
-    val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=2)
+    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=0)
 
     model = TomatoScratchCNN(num_classes=len(classes)).to(device)
     criterion = nn.CrossEntropyLoss()
